@@ -1,0 +1,23 @@
+# Виртуальное окружение
+venv/
+.venv/
+env/
+
+# Кэш Python и Pytest
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Результаты тестов и Allure
+allure-results/
+test_run.log
+*.log
+
+# Настройки IDE
+.idea/
+.vscode/
+*.iml
+
+# Системные файлы
+.DS_Store
+Thumbs.db
