@@ -1,46 +1,104 @@
 ﻿# Students API Test Framework
 
-Автотесты для проверки CRUD-операций (GET, POST, PUT, DELETE) сервиса управления студентами (`http://194.87.126`).
+Автотесты для проверки CRUD-операций сервиса управления студентами.
+
+Документация API: http://194.87.126.16/apidocs
+
+## Используемые инструменты
+
+- Python
+- Pytest
+- Requests
+- Faker
+- Allure
 
 ## Требования
 
-- Python 3.9+
-- Allure Commandline (или Allure 3 через Node.js)
+- Python 3.14+
+- Node.js и npm для генерации отчётов Allure 3
 - Make (опционально)
 
-## Установка и запуск
+## Установка
 
-1. Клонировать репозиторий и перейти в папку проекта:
+Клонировать репозиторий:
+
 ```bash
-git clone <URL_вашего_репозитория>
-cd students-api-tests
+git clone https://github.com/Shabalkin-Dmitry207/Python_students_api_test.git
+cd Python_students_api_test
 ```
 
-2. Создать виртуальное окружение и установить зависимости:
+Создать виртуальное окружение:
+
 ```bash
-python -m venv venv
-venv\Scripts\activate
+python -m venv .venv
+```
+
+Активировать окружение (Windows CMD):
+
+```cmd
+.venv\Scripts\activate
+```
+
+Установить зависимости:
+
+```bash
 pip install -r requirements.txt
 ```
 
-3. Запустить тесты и открыть отчет:
+## Запуск тестов
+
+Запуск всех тестов:
+
 ```bash
-pytest --alluredir=allure-results
-allure serve allure-results
+python -m pytest
 ```
 
-### Запуск через Makefile
+Запуск позитивных тестов:
 
-- `make test` — запуск тестов
-- `make clean` — очистка папок с отчетами
-- `make report` — генерация и открытие отчета Allure
-- `make all` — полный прогон с очисткой и открытием отчета
+```bash
+python -m pytest tests/test_students.py
+```
+
+Запуск негативных тестов:
+
+```bash
+python -m pytest tests/test_students_negative.py
+```
+
+## Формирование отчёта Allure
+
+```bash
+npx allure@3 generate allure-results
+npx allure@3 open allure-report
+```
+
+## Запуск через Makefile
+
+| Команда | Описание |
+|---|---|
+| `make test` | Запуск тестов |
+| `make clean` | Очистка предыдущих результатов |
+| `make report` | Генерация и открытие отчёта |
+| `make all` | Очистка, запуск тестов и формирование отчёта |
 
 ## Структура проекта
 
-- `client/` — API-клиент для работы со Students API
-- `config/` — настройки окружения
-- `doc/BUGS.md` — баг-репорты по найденным дефектам
-- `tests/` — позитивные и негативные тесты
-- `utils/` — генератор тестовых данных
-- `conftest.py` — фикстуры и настройка логирования
+- `api/` — клиент для работы с API.
+- `config/` — настройки тестового окружения.
+- `tests/` — позитивные и негативные тесты.
+- `utils/` — генератор тестовых данных.
+- `doc/` — документация по найденным дефектам.
+- `conftest.py` — фикстуры и настройка логирования.
+- `pytest.ini` — конфигурация pytest.
+- `requirements.txt` — зависимости проекта.
+
+## Результаты тестирования
+
+В ходе тестирования обнаружены ошибки при получении
+и обновлении созданного студента.
+
+Дополнительно проверена обработка обязательных полей
+и некорректных значений при создании студента.
+
+Описание обнаруженных дефектов и замечаний к API
+доступно в [BUGS.md](doc/BUGS.md).
