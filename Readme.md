@@ -1,36 +1,46 @@
 ﻿# Students API Test Framework
 
-## 🛠 Требования (Prerequisites)
-Для запуска тестов и генерации отчетов необходимо:
+Автотесты для проверки CRUD-операций (GET, POST, PUT, DELETE) сервиса управления студентами (`http://194.87.126`).
+
+## Требования
+
 - Python 3.9+
-- Java 8+ (JDK)
-- Allure Commandline (версия 2.20+)
+- Allure Commandline (или Allure 3 через Node.js)
+- Make (опционально)
 
-*Примечание: Убедитесь, что переменная `JAVA_HOME` настроена в вашей системе, а `allure` добавлен в PATH.*
+## Установка и запуск
 
-## 🚀 Установка
-1. Клонируйте репозиторий.
-2. Установите зависимости:
-   ```bash
-   pip install -r requirements.txt
-   
-## Для удобства управления отчетами использую скрипт Makefile по необходимости нужно тоже уставновить make на oc.
+1. Клонировать репозиторий и перейти в папку проекта:
+```bash
+git clone <URL_вашего_репозитория>
+cd students-api-tests
+```
 
-### Список команд:
+2. Создать виртуальное окружение и установить зависимости:
+```bash
+python -m venv venv
+venv\Scripts\activate
+pip install -r requirements.txt
+```
 
-``` Makefile 
-test:
-	python -m pytest
+3. Запустить тесты и открыть отчет:
+```bash
+pytest --alluredir=allure-results
+allure serve allure-results
+```
 
-clean:
-	python -c "import shutil; shutil.rmtree('allure-results', ignore_errors=True); shutil.rmtree('allure-report', ignore_errors=True)"
+### Запуск через Makefile
 
-report:
-	npx allure@3 generate allure-results
-	npx allure@3 open allure-report
+- `make test` — запуск тестов
+- `make clean` — очистка папок с отчетами
+- `make report` — генерация и открытие отчета Allure
+- `make all` — полный прогон с очисткой и открытием отчета
 
-all:
-	$(MAKE) clean
-	-$(MAKE) test
-	$(MAKE) report
-``` 
+## Структура проекта
+
+- `client/` — API-клиент для работы со Students API
+- `config/` — настройки окружения
+- `doc/BUGS.md` — баг-репорты по найденным дефектам
+- `tests/` — позитивные и негативные тесты
+- `utils/` — генератор тестовых данных
+- `conftest.py` — фикстуры и настройка логирования

@@ -152,3 +152,4 @@ def test_delete_student(client, student_data):
 
         assert body["status"] == 0
         assert body["message"] == "Student not found"
+
