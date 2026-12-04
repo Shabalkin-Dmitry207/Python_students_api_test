@@ -116,3 +116,39 @@ def test_update_student(client, created_student, student_data):
 
         for key, value in update_data.items():
             assert student[key] == value
+
+@allure.feature("Students")
+@allure.story("DELETE /student/{id}")
+@allure.title("Удаление существующего студента")
+def test_delete_student(client, student_data):
+
+    with allure.step("Создать студента для удаления"):
+        response = client.create_student(student_data)
+        assert response.status_code == 200
+
+        body = response.json()
+        assert body["status"] == 1
+
+        student_id = body["student"]["id"]
+
+    with allure.step("Удалить студента"):
+        response = client.delete_student(student_id)
+        logging.info(f"Response status: {response.status_code}")
+        logging.info(f"Response body: {response.text}")
+
+    with allure.step("Проверить код ответа"):
+        assert response.status_code == 200
+
+    with allure.step("Проверить результат удаления"):
+        body = response.json()
+
+        assert body["status"] == 1
+        assert body["message"] == "Student deleted successfully"
+
+    with allure.step("Проверить отсутствие удаленного студента"):
+        response = client.get_student(student_id)
+
+        body = response.json()
+
+        assert body["status"] == 0
+        assert body["message"] == "Student not found"
