@@ -1,10 +1,16 @@
-﻿.PHONY: test report clean
+﻿.PHONY: test report clean all
 
 test:
-	pytest
-
-report:
-	allure serve allure-results
+	python -m pytest
 
 clean:
-	rm -rf allure-results .pytest_cache
+	python -c "import shutil; shutil.rmtree('allure-results', ignore_errors=True); shutil.rmtree('allure-report', ignore_errors=True)"
+
+report:
+	npx allure@3 generate allure-results
+	npx allure@3 open allure-report
+
+all:
+	$(MAKE) clean
+	-$(MAKE) test
+	$(MAKE) report

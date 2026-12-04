@@ -4,9 +4,10 @@ import os
 import sys
 import allure
 from config.settings import Settings
+from api.client import StudentsClient
+from utils.data_generator import generate_student
 
 
-#  Настройка логирования (один раз на всю сессию)
 @pytest.fixture(scope="session", autouse=True)
 def setup_logging():
     if os.path.exists(Settings.LOG_FILE):
@@ -20,15 +21,13 @@ def setup_logging():
         ]
     )
 
-#  Заглушка для фабрики клиентов (пока не напишем client.py)
 @pytest.fixture
-def client_factory():
-    def _create_client(role: str = "guest"):
-        # Возвращаем пустой словарь-заглушку, чтобы тесты не падали
-        return {}
-    return _create_client
+def client():
+    client = StudentsClient()
+    yield client
+    client.session.close()
 
-# Прикрепление логов в Allure после каждого теста
+
 @pytest.hookimpl(tryfirst=True, hookwrapper=True)
 def pytest_runtest_makereport(item, call):
     outcome = yield
@@ -37,3 +36,27 @@ def pytest_runtest_makereport(item, call):
         if os.path.exists(Settings.LOG_FILE):
             with open(Settings.LOG_FILE, "r", encoding='utf-8') as f:
                 allure.attach(f.read(), name="Log", attachment_type=allure.attachment_type.TEXT)
+
+@pytest.fixture
+def student_data():
+    return generate_student()
+
+
+@pytest.fixture
+def created_student(client, student_data):
+    response = client.create_student(student_data)
+
+    logging.info(f"Response body: {response.text}")
+
+    assert response.status_code == 200
+
+    body = response.json()
+    assert body["status"] == 1
+
+    student = body["student"]
+
+    yield student
+
+    response = client.delete_student(student["id"])
+    assert response.status_code == 200
+    assert response.json()["status"] == 1
